@@ -1,0 +1,90 @@
+@startuml SecurityConfigActivity
+title Security Configuration Flow - IMS Application
+
+start
+:Incoming HTTP Request;
+
+:Check CSRF Protection;
+if (CSRF Disabled?) then (yes)
+  :Continue;
+else (no)
+  :Block Request;
+  end
+endif
+
+:Check Session Management;
+if (Stateless Session?) then (yes)
+  :Continue;
+else (no)
+  :Create Session;
+endif
+
+:Authorize HTTP Requests;
+
+if (Swagger/API Docs Path?) then (yes)
+  :Permit All;
+  :Return Response;
+else (no)
+  :Continue Authorization;
+endif
+
+if (Actuator/Favicon Path?) then (yes)
+  :Permit All;
+  :Return Response;
+else (no)
+  :Continue Authorization;
+endif
+
+if (Auth Endpoints?) then (yes)
+  :Permit All;
+  :Return Response;
+else (no)
+  :Continue Authorization;
+endif
+
+if (Admin-only Endpoints?) then (yes)
+  if (User has ADMIN Role?) then (yes)
+    :Grant Access;
+    :Return Response;
+  else (no)
+    :Access Denied;
+    :CustomAccessDeniedHandler;
+    :Return 403 Error;
+    end
+  endif
+else (no)
+  :Continue Authorization;
+endif
+
+if (Ticket/Attachment Endpoints?) then (yes)
+  if (User has ADMIN/AGENT/USER/MANAGER Role?) then (yes)
+    :Grant Access;
+    :Return Response;
+  else (no)
+    :Access Denied;
+    :CustomAccessDeniedHandler;
+    :Return 403 Error;
+    end
+  endif
+else (no)
+  :Continue Authorization;
+endif
+
+if (Any Other Request?) then (yes)
+  if (User has ADMIN Role?) then (yes)
+    :Grant Access;
+    :Apply JWT Filter;
+    :Return Response;
+  else (no)
+    :Access Denied;
+    :CustomAccessDeniedHandler;
+    :Return 403 Error;
+    end
+  endif
+else (no)
+  :Apply JWT Filter;
+  :Return Response;
+endif
+
+end
+@enduml

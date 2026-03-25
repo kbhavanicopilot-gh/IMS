@@ -1,0 +1,438 @@
+{
+  "schema_version": "1.0",
+  "database": "ims_app",
+  "database_type": "PostgreSQL",
+  "generated_at": "2026-03-17",
+  "tables": [
+    {
+      "name": "ims_employees",
+      "type": "core",
+      "description": "Employee profile information",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "employee_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_key": null,
+          "default": null,
+          "description": "Unique employee identifier"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_key": null,
+          "default": null,
+          "description": "Employee full name"
+        },
+        {
+          "name": "email",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_key": null,
+          "default": null,
+          "unique": true,
+          "description": "Employee email (unique)"
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "foreign_key": null,
+          "default": null,
+          "description": "Employee role (ADMIN, AGENT, USER, MANAGER)"
+        }
+      ]
+    },
+    {
+      "name": "ims_employee_auth",
+      "type": "core",
+      "description": "Employee authentication credentials",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "employee_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "foreign_key": "ims_employees",
+          "description": "Reference to employee"
+        },
+        {
+          "name": "password",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "description": "Hashed password"
+        },
+        {
+          "name": "active",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "primary_key": false,
+          "description": "Account active status"
+        }
+      ]
+    },
+    {
+      "name": "ims_category",
+      "type": "reference",
+      "description": "Ticket categories",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "category_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "description": "Category identifier"
+        },
+        {
+          "name": "category_name",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "unique": true,
+          "description": "Category name (Bug, Feature, etc.)"
+        }
+      ]
+    },
+    {
+      "name": "ims_sla",
+      "type": "reference",
+      "description": "Service Level Agreements by priority",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "sla_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "description": "SLA identifier"
+        },
+        {
+          "name": "priority",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "description": "Priority level (CRITICAL, HIGH, MEDIUM, LOW)"
+        },
+        {
+          "name": "resolution_time_hours",
+          "type": "INTEGER",
+          "nullable": false,
+          "primary_key": false,
+          "description": "Resolution time SLA in hours"
+        }
+      ]
+    },
+    {
+      "name": "ims_incident_ticket",
+      "type": "core",
+      "description": "Main incident/ticket table",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "ticket_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "description": "Ticket identifier"
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR",
+          "nullable": false,
+          "description": "Ticket title/subject"
+        },
+        {
+          "name": "priority",
+          "type": "VARCHAR",
+          "nullable": false,
+          "description": "Priority level"
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR",
+          "nullable": false,
+          "description": "Current status (OPEN, IN_PROGRESS, RESOLVED, CLOSED)"
+        },
+        {
+          "name": "approved",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "description": "Approval status"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "description": "Creation timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "description": "Last update timestamp"
+        },
+        {
+          "name": "closed_at",
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "description": "Closure timestamp"
+        },
+        {
+          "name": "created_by",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_employees",
+          "description": "Employee who created the ticket"
+        },
+        {
+          "name": "assigned_to",
+          "type": "BIGINT",
+          "nullable": true,
+          "foreign_key": "ims_employees",
+          "description": "Agent assigned to the ticket"
+        },
+        {
+          "name": "closed_by",
+          "type": "BIGINT",
+          "nullable": true,
+          "foreign_key": "ims_employees",
+          "description": "Employee who closed the ticket"
+        },
+        {
+          "name": "category_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_category",
+          "description": "Ticket category"
+        },
+        {
+          "name": "sla_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_sla",
+          "description": "Associated SLA"
+        }
+      ]
+    },
+    {
+      "name": "ims_ticket_assignment",
+      "type": "transaction",
+      "description": "Current ticket assignments",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "assignment_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "description": "Assignment identifier"
+        },
+        {
+          "name": "ticket_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_incident_ticket",
+          "description": "Reference to ticket"
+        },
+        {
+          "name": "employee_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_employees",
+          "description": "Assigned employee (agent)"
+        },
+        {
+          "name": "assigned_at",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "description": "Assignment timestamp"
+        },
+        {
+          "name": "comment",
+          "type": "VARCHAR",
+          "nullable": true,
+          "description": "Assignment notes"
+        }
+      ]
+    },
+    {
+      "name": "ticket_assignment_audit",
+      "type": "audit",
+      "description": "Assignment history and audit trail",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "audit_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "description": "Audit record identifier"
+        },
+        {
+          "name": "ticket_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_incident_ticket",
+          "description": "Reference to ticket"
+        },
+        {
+          "name": "assigned_by",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_employees",
+          "description": "Manager/admin who made the assignment"
+        },
+        {
+          "name": "assigned_to",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_employees",
+          "description": "Agent assigned"
+        },
+        {
+          "name": "assigned_at",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "description": "Assignment timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "description": "Update timestamp"
+        },
+        {
+          "name": "closed_at",
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "description": "Closure timestamp"
+        }
+      ]
+    },
+    {
+      "name": "ims_attachment",
+      "type": "transaction",
+      "description": "File attachments related to tickets",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "attachment_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "description": "Attachment identifier"
+        },
+        {
+          "name": "file_name",
+          "type": "VARCHAR",
+          "nullable": false,
+          "description": "Original file name"
+        },
+        {
+          "name": "file_path",
+          "type": "VARCHAR",
+          "nullable": false,
+          "description": "Storage file path"
+        },
+        {
+          "name": "file_type",
+          "type": "VARCHAR",
+          "nullable": true,
+          "description": "MIME type"
+        },
+        {
+          "name": "uploaded_at",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "description": "Upload timestamp"
+        },
+        {
+          "name": "ticket_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_incident_ticket",
+          "description": "Reference to ticket"
+        },
+        {
+          "name": "uploaded_by",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_employees",
+          "description": "Employee who uploaded"
+        }
+      ]
+    },
+    {
+      "name": "ims_auth_token",
+      "type": "security",
+      "description": "JWT authentication tokens",
+      "row_count": 0,
+      "columns": [
+        {
+          "name": "id",
+          "type": "BIGINT",
+          "nullable": false,
+          "primary_key": true,
+          "description": "Token record identifier"
+        },
+        {
+          "name": "token",
+          "type": "VARCHAR",
+          "nullable": false,
+          "primary_key": false,
+          "unique": true,
+          "description": "JWT token (unique)"
+        },
+        {
+          "name": "user_id",
+          "type": "BIGINT",
+          "nullable": false,
+          "foreign_key": "ims_employees",
+          "description": "Employee owning the token"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "description": "Token creation timestamp"
+        },
+        {
+          "name": "expires_at",
+          "type": "TIMESTAMP",
+          "nullable": false,
+          "description": "Token expiry timestamp"
+        },
+        {
+          "name": "is_expired",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "description": "Expiration status"
+        },
+        {
+          "name": "is_revoked",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "description": "Revocation status"
+        }
+      ]
+    }
+  ],
+  "statistics": {
+    "total_tables": 9,
+    "total_rows": 0,
+    "core_tables": 2,
+    "reference_tables": 2,
+    "transaction_tables": 3,
+    "audit_tables": 1,
+    "security_tables": 1
+  }
+}

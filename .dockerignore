@@ -1,0 +1,14 @@
+target/
+.git
+.gitignore
+.dockerignore
+*.md
+.vscode
+.idea
+*.iml
+node_modules
+npm-debug.log
+yarn-error.log
+logs/
+.DS_Store
+*.log
